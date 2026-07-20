@@ -20,7 +20,7 @@ export default function LoginPage() {
   const supabase = createClient()
   const { t } = useTranslation()
 
-  const handleLogin = async (e: React.FormEvent) => {
+const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
@@ -32,19 +32,35 @@ export default function LoginPage() {
       })
 
       if (authError) {
-        setError(authError.message)
+        setError([authError.me](https://authError.me)ssage)
         setIsLoading(false)
         return
       }
 
-      await new Promise(r => setTimeout(r, 500))
-      router.refresh()
+      // Hämta användarens roll från profiles
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', authData.user.id)
+        .single()
+
+      const role = profile?.role || 'employee'
+
+      // Hård redirect — ingen loop
+      if (role === 'super_admin') {
+        window.location.href = '/superadmin'
+      } else if (role === 'admin') {
+        window.location.href = '/admin'
+      } else {
+        window.location.href = '/dashboard'
+      }
 
     } catch (err) {
       setError('Login failed. Please try again.')
       setIsLoading(false)
     }
   }
+
 
   return (
     <main className="flex items-center justify-center min-h-screen relative p-4 overflow-hidden">
