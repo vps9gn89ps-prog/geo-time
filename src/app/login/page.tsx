@@ -13,7 +13,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const supabase = createClient()
   const { t } = useTranslation()
@@ -22,7 +21,6 @@ export default function LoginPage() {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
-    setStatus('Loggar in...')
 
     try {
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
@@ -32,21 +30,17 @@ export default function LoginPage() {
 
       if (authError) {
         setError(authError.message)
-        setStatus(null)
         setIsLoading(false)
         return
       }
 
       if (!authData.user) {
-        setError('Ingen användare hittades')
-        setStatus(null)
+        setError('No user returned')
         setIsLoading(false)
         return
       }
 
-      setStatus('Hamtar roll...')
-      console.log('Login successful for:', authData.user.id)
-
+      // Fetch role
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
@@ -54,23 +48,19 @@ export default function LoginPage() {
         .single()
 
       const role = profile?.role || 'employee'
-      console.log('User role:', role)
 
       let destination = '/dashboard'
       if (role === 'super_admin') destination = '/superadmin'
       else if (role === 'admin') destination = '/admin'
 
-      setStatus('Omdirigerar till ' + destination + '...')
+      // Small delay to ensure cookie is set
+      await new Promise(r => setTimeout(r, 500))
 
-      // Wait for session cookie to be fully set before navigating
-      await new Promise(r => setTimeout(r, 1200))
-
+      // Use replace to avoid back button issues
       window.location.replace(destination)
 
     } catch (err) {
-      console.error('Login error:', err)
-      setError('Inloggning misslyckades. Forsok igen.')
-      setStatus(null)
+      setError('Login failed. Please try again.')
       setIsLoading(false)
     }
   }
@@ -109,12 +99,6 @@ export default function LoginPage() {
             {error && (
               <div className="p-3 text-sm text-[var(--danger)] bg-[var(--danger)]/10 border border-[var(--danger)]/20 rounded-md">
                 {error}
-              </div>
-            )}
-
-            {status && (
-              <div className="p-3 text-sm text-green-700 bg-green-50 border border-green-200 rounded-md">
-                {status}
               </div>
             )}
 
