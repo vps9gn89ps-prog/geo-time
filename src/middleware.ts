@@ -2,10 +2,20 @@ import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import type { NextRequest } from 'next/server'
 
-// Paths that don't require auth
-const PUBLIC_PATHS = ['/', '/login', '/signup', '/api/']
+// Exact paths that are public (no auth required)
+const PUBLIC_PATHS = ['/', '/login', '/signup']
 
-// Role-based dashboard paths
+// Path prefixes that are public
+const PUBLIC_PREFIXES = ['/api/', '/_next/', '/favicon']
+
+function isPublic(pathname: string): boolean {
+  if (PUBLIC_PATHS.includes(pathname)) return true
+  if (PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) return true
+  // Allow files with extensions (images, icons, etc.)
+  if (pathname.includes('.')) return true
+  return false
+}
+
 const ROLE_PATHS: Record<string, string> = {
   super_admin: '/superadmin',
   admin: '/admin',
@@ -15,48 +25,46 @@ const ROLE_PATHS: Record<string, string> = {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
 
-  // Allow public paths
-  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p))) {
+  // Allow public paths without auth check
+  if (isPublic(pathname)) {
     return NextResponse.next()
   }
 
-  // Allow Next.js internals
-  if (pathname.startsWith('/_next') || pathname.startsWith('/favicon') || pathname.includes('.')) {
-    return NextResponse.next()
-  }
-
-  // Create Supabase client
+  // Create Supabase client to read session
   const res = NextResponse.next()
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return req.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            res.cookies.set(name, value, options)
-          })
-        },
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !supabaseKey) {
+    console.error('Missing Supabase env vars in middleware')
+    return NextResponse.redirect(new URL('/login', req.url))
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return req.cookies.getAll()
       },
-    }
-  )
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          res.cookies.set(name, value, options)
+        })
+      },
+    },
+  })
 
   try {
     const { data: { session }, error } = await supabase.auth.getSession()
 
     if (error || !session) {
       // Not authenticated - redirect to login
-      const redirectUrl = req.nextUrl.clone()
-      redirectUrl.pathname = '/login'
+      const redirectUrl = new URL('/login', req.url)
       redirectUrl.searchParams.set('redirect', pathname)
       return NextResponse.redirect(redirectUrl)
     }
 
-    // Get user role from profiles
+    // Get user role
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
@@ -66,40 +74,23 @@ export async function middleware(req: NextRequest) {
     const role = profile?.role || 'employee'
     const dashboardPath = ROLE_PATHS[role] || '/dashboard'
 
-    // If user is on the login/signup page but already logged in, redirect to dashboard
-    if (pathname === '/login' || pathname === '/signup') {
-      const redirectUrl = req.nextUrl.clone()
-      redirectUrl.pathname = dashboardPath
-      return NextResponse.redirect(redirectUrl)
-    }
-
-    // Role-based access control
-    // Prevent employees from accessing admin/superadmin pages
-    if (pathname.startsWith('/admin') && role === 'employee') {
-      const redirectUrl = req.nextUrl.clone()
-      redirectUrl.pathname = '/dashboard'
-      return NextResponse.redirect(redirectUrl)
-    }
-
+    // Role-based access control - prevent wrong role accessing wrong dashboard
     if (pathname.startsWith('/superadmin') && role !== 'super_admin') {
-      const redirectUrl = req.nextUrl.clone()
-      redirectUrl.pathname = role === 'admin' ? '/admin' : '/dashboard'
-      return NextResponse.redirect(redirectUrl)
+      return NextResponse.redirect(new URL(dashboardPath, req.url))
     }
 
-    // Prevent admins from accessing employee dashboard
-    if (pathname.startsWith('/dashboard') && role !== 'employee') {
-      const redirectUrl = req.nextUrl.clone()
-      redirectUrl.pathname = dashboardPath
-      return NextResponse.redirect(redirectUrl)
+    if (pathname.startsWith('/admin') && role === 'employee') {
+      return NextResponse.redirect(new URL('/dashboard', req.url))
+    }
+
+    if (pathname.startsWith('/dashboard') && (role === 'admin' || role === 'super_admin')) {
+      return NextResponse.redirect(new URL(dashboardPath, req.url))
     }
 
     return res
   } catch (err) {
     console.error('Middleware error:', err)
-    const redirectUrl = req.nextUrl.clone()
-    redirectUrl.pathname = '/login'
-    return NextResponse.redirect(redirectUrl)
+    return NextResponse.redirect(new URL('/login', req.url))
   }
 }
 
