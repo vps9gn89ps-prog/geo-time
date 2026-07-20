@@ -1,8 +1,32 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import type { NextRequest } from 'next/server'
 
-export async function middleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request })
+// Paths that don't require auth
+const PUBLIC_PATHS = ['/', '/login', '/signup', '/api/']
+
+// Role-based dashboard paths
+const ROLE_PATHS: Record<string, string> = {
+  super_admin: '/superadmin',
+  admin: '/admin',
+  employee: '/dashboard',
+}
+
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl
+
+  // Allow public paths
+  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p))) {
+    return NextResponse.next()
+  }
+
+  // Allow Next.js internals
+  if (pathname.startsWith('/_next') || pathname.startsWith('/favicon') || pathname.includes('.')) {
+    return NextResponse.next()
+  }
+
+  // Create Supabase client
+  const res = NextResponse.next()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,96 +34,75 @@ export async function middleware(request: NextRequest) {
     {
       cookies: {
         getAll() {
-          return request.cookies.getAll()
+          return req.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
+          cookiesToSet.forEach(({ name, value, options }) => {
+            res.cookies.set(name, value, options)
+          })
         },
       },
     }
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  try {
+    const { data: { session }, error } = await supabase.auth.getSession()
 
-  const path = request.nextUrl.pathname
-
-  // Protected routes
-  const isAdminRoute = path.startsWith('/admin')
-  const isEmployeeRoute = path.startsWith('/dashboard') || path.startsWith('/settings')
-  const isSuperAdminRoute = path.startsWith('/superadmin')
-
-  if (isAdminRoute || isEmployeeRoute || isSuperAdminRoute) {
-    if (!user) {
-      return NextResponse.redirect(new URL('/login', request.url))
+    if (error || !session) {
+      // Not authenticated - redirect to login
+      const redirectUrl = req.nextUrl.clone()
+      redirectUrl.pathname = '/login'
+      redirectUrl.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(redirectUrl)
     }
 
-    // Fetch user role from profiles
+    // Get user role from profiles
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', user.id)
+      .eq('id', session.user.id)
       .single()
 
-    if (!profile) {
-      return NextResponse.redirect(new URL('/login', request.url))
+    const role = profile?.role || 'employee'
+    const dashboardPath = ROLE_PATHS[role] || '/dashboard'
+
+    // If user is on the login/signup page but already logged in, redirect to dashboard
+    if (pathname === '/login' || pathname === '/signup') {
+      const redirectUrl = req.nextUrl.clone()
+      redirectUrl.pathname = dashboardPath
+      return NextResponse.redirect(redirectUrl)
     }
 
-    const role = profile.role
-
-    // Superadmin route: only super_admin may access
-    if (isSuperAdminRoute && role !== 'super_admin') {
-      if (role === 'admin') return NextResponse.redirect(new URL('/admin', request.url))
-      if (role === 'employee') return NextResponse.redirect(new URL('/dashboard', request.url))
-      return NextResponse.redirect(new URL('/login', request.url))
+    // Role-based access control
+    // Prevent employees from accessing admin/superadmin pages
+    if (pathname.startsWith('/admin') && role === 'employee') {
+      const redirectUrl = req.nextUrl.clone()
+      redirectUrl.pathname = '/dashboard'
+      return NextResponse.redirect(redirectUrl)
     }
 
-    // Admin routes: allow admin and super_admin
-    if (isAdminRoute && role !== 'admin' && role !== 'super_admin') {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+    if (pathname.startsWith('/superadmin') && role !== 'super_admin') {
+      const redirectUrl = req.nextUrl.clone()
+      redirectUrl.pathname = role === 'admin' ? '/admin' : '/dashboard'
+      return NextResponse.redirect(redirectUrl)
     }
 
-    // Employee routes: allow only employees (super_admin should be at /superadmin)
-    if (isEmployeeRoute) {
-      if (role === 'super_admin') return NextResponse.redirect(new URL('/superadmin', request.url))
-      if (role !== 'employee') return NextResponse.redirect(new URL('/admin', request.url))
+    // Prevent admins from accessing employee dashboard
+    if (pathname.startsWith('/dashboard') && role !== 'employee') {
+      const redirectUrl = req.nextUrl.clone()
+      redirectUrl.pathname = dashboardPath
+      return NextResponse.redirect(redirectUrl)
     }
+
+    return res
+  } catch (err) {
+    console.error('Middleware error:', err)
+    const redirectUrl = req.nextUrl.clone()
+    redirectUrl.pathname = '/login'
+    return NextResponse.redirect(redirectUrl)
   }
-
-  // Redirect authenticated users away from auth pages
-  if (user && (path === '/login' || path === '/signup')) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-
-    if (profile?.role === 'admin') {
-      return NextResponse.redirect(new URL('/admin', request.url))
-    } else if (profile?.role === 'employee') {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
-    } else if (profile?.role === 'super_admin') {
-      return NextResponse.redirect(new URL('/superadmin', request.url))
-    }
-  }
-
-  return supabaseResponse
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 }

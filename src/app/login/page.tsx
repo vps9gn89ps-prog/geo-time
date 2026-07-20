@@ -7,9 +7,8 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
-import { useTranslation } from '@/lib/i18n/client';
-import { LogIn } from 'lucide-react';
-
+import { useTranslation } from '@/lib/i18n/client'
+import { LogIn } from 'lucide-react'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -37,16 +36,26 @@ export default function LoginPage() {
         return
       }
 
-      // Haemtar anv'aendarens roll fraan profiles
-      const { data: profile } = await supabase
+      if (!authData.user) {
+        setError('No user returned')
+        setIsLoading(false)
+        return
+      }
+
+      // Fetch the user role from profiles
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', authData.user.id)
         .single()
 
+      if (profileError) {
+        console.error('Profile fetch error:', profileError)
+      }
+
       const role = profile?.role || 'employee'
 
-      // Haard redirect -- ingen loop
+      // Hard navigation to avoid router refresh loop
       if (role === 'super_admin') {
         window.location.href = '/superadmin'
       } else if (role === 'admin') {
@@ -54,8 +63,8 @@ export default function LoginPage() {
       } else {
         window.location.href = '/dashboard'
       }
-
     } catch (err) {
+      console.error('Login error:', err)
       setError('Login failed. Please try again.')
       setIsLoading(false)
     }
