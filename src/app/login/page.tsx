@@ -17,41 +17,37 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
-  const supabase = createClient();
-  const { t } = useTranslation();
+  const supabase = createClient()
+  const { t } = useTranslation()
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
+    e.preventDefault()
+    setIsLoading(true)
+    setError(null)
 
     try {
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
-      });
+      })
 
       if (authError) {
-        setError([authError.me](https://authError.me)ssage);
-        setIsLoading(false);
-        return;
+        setError([authError.me](https://authError.me)ssage)
+        setIsLoading(false)
+        return
       }
 
-      // Vänta lite så session-cookien hinner sättas innan middleware körs
-      await new Promise(r => setTimeout(r, 500));
-
-      // Låt middleware hantera redirecten baserat på inloggad session
-      router.refresh();
+      await new Promise(r => setTimeout(r, 500))
+      router.refresh()
 
     } catch (err) {
-      setError('Login failed. Please try again.');
-      setIsLoading(false);
+      setError('Login failed. Please try again.')
+      setIsLoading(false)
     }
   }
 
   return (
     <main className="flex items-center justify-center min-h-screen relative p-4 overflow-hidden">
-      {/* Background elements */}
       <div className="absolute inset-0 z-0 bg-[var(--bg-secondary)]"></div>
 
       <Card className="w-full max-w-md z-10 animate-fade-in shadow-lg">
