@@ -32,7 +32,7 @@ export default function LoginPage() {
       })
 
       if (authError) {
-        setError([authError.me](https://authError.me)ssage)
+        setError(authError.message)
         setIsLoading(false)
         return
       }
