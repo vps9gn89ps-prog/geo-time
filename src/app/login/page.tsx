@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -14,9 +13,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [debug, setDebug] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
   const supabase = createClient()
   const { t } = useTranslation()
 
@@ -24,61 +22,55 @@ export default function LoginPage() {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
-    setDebug(null)
+    setStatus('Loggar in...')
 
     try {
-      setDebug('Connecting to Supabase...')
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
       if (authError) {
-        console.error('Auth error:', authError)
         setError(authError.message)
-        setDebug('Auth failed: ' + authError.message)
+        setStatus(null)
         setIsLoading(false)
         return
       }
 
       if (!authData.user) {
-        setError('No user returned')
-        setDebug('No user returned from Supabase')
+        setError('Ingen användare hittades')
+        setStatus(null)
         setIsLoading(false)
         return
       }
 
-      setDebug('Auth OK, fetching profile...')
+      setStatus('Hamtar roll...')
       console.log('Login successful for:', authData.user.id)
 
-      const { data: profile, error: profileError } = await supabase
+      const { data: profile } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', authData.user.id)
         .single()
 
-      if (profileError) {
-        console.error('Profile error:', profileError)
-        setDebug('Profile error: ' + profileError.message + ' — redirecting to /dashboard')
-        window.location.href = '/dashboard'
-        return
-      }
-
       const role = profile?.role || 'employee'
-      setDebug('Role: ' + role + ' — redirecting...')
       console.log('User role:', role)
 
-      if (role === 'super_admin') {
-        window.location.href = '/superadmin'
-      } else if (role === 'admin') {
-        window.location.href = '/admin'
-      } else {
-        window.location.href = '/dashboard'
-      }
+      let destination = '/dashboard'
+      if (role === 'super_admin') destination = '/superadmin'
+      else if (role === 'admin') destination = '/admin'
+
+      setStatus('Omdirigerar till ' + destination + '...')
+
+      // Wait for session cookie to be fully set before navigating
+      await new Promise(r => setTimeout(r, 1200))
+
+      window.location.replace(destination)
+
     } catch (err) {
       console.error('Login error:', err)
-      setError('Login failed. Please try again.')
-      setDebug('Exception: ' + String(err))
+      setError('Inloggning misslyckades. Forsok igen.')
+      setStatus(null)
       setIsLoading(false)
     }
   }
@@ -120,9 +112,9 @@ export default function LoginPage() {
               </div>
             )}
 
-            {debug && (
-              <div className="p-3 text-xs text-gray-600 bg-gray-100 border border-gray-200 rounded-md">
-                <strong>Debug:</strong> {debug}
+            {status && (
+              <div className="p-3 text-sm text-green-700 bg-green-50 border border-green-200 rounded-md">
+                {status}
               </div>
             )}
 
