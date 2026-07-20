@@ -1,0 +1,189 @@
+{
+  "common": {
+    "loading": "Laddar...",
+    "save": "Spara",
+    "cancel": "Avbryt",
+    "back": "Tillbaka",
+    "delete": "Ta bort",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "success": "Klart!",
+    "error": "Ett fel uppstod"
+  },
+  "admin": {
+    "nav": {
+      "dashboard": "Översikt",
+      "employees": "Anställda",
+      "invites": "Inbjudningskoder",
+      "settings": "Inställningar",
+      "signOut": "Logga ut"
+    },
+    "header": {
+      "activeSubscription": "Aktiv Prenumeration",
+      "inactiveSubscription": "Inaktiv",
+      "bannerMessage": "Din prenumeration är inaktiv. Slutför betalningen för att aktivera ditt konto och låta anställda spåra tid.",
+      "completePayment": "Slutför Betalning"
+    },
+    "dashboard": {
+      "title": "Översikt",
+      "subtitle": "Realtidsvy av ditt teams tidsregistrering.",
+      "totalEmployees": "Totalt Anställda",
+      "currentlyClockedIn": "Inloggade just nu",
+      "hoursThisWeek": "Timmar denna vecka",
+      "activeEmployees": "Aktiva Anställda",
+      "activeEmployeesDesc": "Anställda på arbetsplatsen just nu.",
+      "weeklyHours": "Veckotimmar",
+      "weeklyHoursDesc": "Totalt antal arbetade timmar per dag för alla anställda.",
+      "noClockedIn": "Inga anställda är inloggade just nu.",
+      "table": {
+        "employee": "Anställd",
+        "status": "Status",
+        "clockInTime": "Inloggningstid",
+        "currentSession": "Nuvarande pass"
+      }
+    },
+    "employees": {
+      "title": "Anställda",
+      "subtitle": "Hantera ditt team och se deras tidsloggar.",
+      "search": "Sök på namn...",
+      "noEmployees": "Inga anställda än — skapa en inbjudningskod för att komma igång.",
+      "table": {
+        "name": "Namn",
+        "status": "Status",
+        "hoursWeek": "Timmar (vecka)",
+        "hoursMonth": "Timmar (månad)"
+      },
+      "detail": {
+        "profile": "Profil",
+        "hourlyWage": "Timlön",
+        "monthlySummary": "Månadssammanfattning",
+        "totalHours": "Totalt antal timmar",
+        "totalEarnings": "Total lön",
+        "deactivate": "Inaktivera anställd",
+        "history": "Passhistorik",
+        "table": {
+          "date": "Datum",
+          "in": "In",
+          "out": "Ut",
+          "duration": "Tid",
+          "earnings": "Lön"
+        }
+      }
+    },
+    "invites": {
+      "title": "Inbjudningskoder",
+      "subtitle": "Hantera koder så anställda kan gå med i ditt företag.",
+      "generate": "Skapa ny inbjudningskod",
+      "noCodes": "Inga koder — skapa en för att bjuda in anställda.",
+      "table": {
+        "code": "Kod",
+        "created": "Skapad",
+        "status": "Status",
+        "expires": "Giltig till",
+        "actions": "Åtgärder"
+      },
+      "copy": "Kopiera",
+      "used": "Använd",
+      "available": "Tillgänglig"
+    },
+    "settings": {
+      "title": "Inställningar",
+      "subtitle": "Hantera din företagsprofil och geofence-radie.",
+      "businessName": "Företagsnamn",
+      "address": "Arbetsplatsens adress (För geofencing)",
+      "verifyAddress": "Verifiera adress",
+      "verified": "Adress verifierad",
+      "notVerified": "Adress ej verifierad",
+      "radius": "Arbetsradie",
+      "radiusNote": "Anställda inom denna radie från din arbetsplats loggas in automatiskt.",
+      "language": "Språk",
+      "dangerZone": "Farlig Zon",
+      "cancelSub": "Avbryt Prenumeration",
+      "cancelSubConfirm": "Är du säker? Detta kan inte ångras."
+    }
+  },
+  "login": {
+    "title": "Välkommen tillbaka till GeoTime",
+    "description": "Ange din e-postadress och ditt lösenord för att logga in.",
+    "emailLabel": "E-postadress",
+    "passwordLabel": "Lösenord",
+    "signIn": "Logga in",
+    "noAccount": "Har du inget konto?",
+    "signUpHere": "Registrera dig här",
+    "roleMissing": "Profil hittades inte. Kontakta supporten."
+  },
+  "employee": {
+    "dashboard": {
+      "title": "Min Översikt",
+      "weeklyChart": "Veckoaktivitet"
+    },
+    "status": {
+      "clockedIn": "Inloggad",
+      "clockedOut": "Utloggad"
+    },
+    "stats": {
+      "today": "Idag",
+      "week": "Denna vecka",
+      "month": "Denna månad",
+      "estimated": "Uppskattad lön"
+    },
+    "actions": {
+      "clockIn": "Logga in",
+      "clockOut": "Logga ut"
+    },
+    "devTools": {
+      "title": "🛠 Utvecklarverktyg",
+      "simulateLocation": "Simulera plats",
+      "simulateAtWork": "Simulera på plats",
+      "simulateAway": "Simulera borta",
+      "distance": "Avstånd till jobbet",
+      "forceClockIn": "Tvinga Logga in",
+      "forceClockOut": "Tvinga Logga ut",
+      "statusAllowed": "Skulle logga in",
+      "statusDenied": "För långt bort"
+    }
+  },
+  "superAdmin": {
+    "nav": {
+      "dashboard": "Plattformsöversikt",
+      "adminView": "Adminvy",
+      "signOut": "Logga ut",
+      "role": "Superadmin"
+    },
+    "header": {
+      "platform": "Plattformsadministration"
+    },
+    "dashboard": {
+      "title": "Plattformsöversikt",
+      "subtitle": "Övervaka alla företag och prenumerationer på plattformen."
+    },
+    "stats": {
+      "totalBusinesses": "Totalt Företag",
+      "totalEmployees": "Totalt Anställda",
+      "activeSubscriptions": "Aktiva Prenumerationer",
+      "monthlyRevenue": "Månadsintäkt"
+    },
+    "businesses": {
+      "title": "Alla Företag",
+      "subtitle": "Alla företag registrerade på plattformen.",
+      "empty": "Inga företag registrerade ännu.",
+      "statusActive": "Aktiv",
+      "statusInactive": "Inaktiv",
+      "employees": "Anställda",
+      "recentSessions": "Senaste Sessioner",
+      "recentSessionsDesc": "De senaste 20 tidsregistreringssessionerna för detta företag.",
+      "table": {
+        "name": "Företagsnamn",
+        "address": "Adress",
+        "employees": "Anställda",
+        "subscription": "Prenumeration",
+        "created": "Registrerad"
+      }
+    },
+    "recentSignups": {
+      "title": "Senaste Registreringar",
+      "subtitle": "De senaste 10 företagen som gick med i plattformen.",
+      "empty": "Inga registreringar ännu."
+    }
+  }
+}

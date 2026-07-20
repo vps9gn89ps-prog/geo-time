@@ -1,0 +1,189 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "delete": "Delete",
+    "active": "Active",
+    "inactive": "Inactive",
+    "success": "Success!",
+    "error": "An error occurred"
+  },
+  "admin": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "employees": "Employees",
+      "invites": "Invite Codes",
+      "settings": "Settings",
+      "signOut": "Sign Out"
+    },
+    "header": {
+      "activeSubscription": "Active Subscription",
+      "inactiveSubscription": "Inactive",
+      "bannerMessage": "Your subscription is inactive. Complete payment to activate your account and allow employees to track time.",
+      "completePayment": "Complete Payment"
+    },
+    "dashboard": {
+      "title": "Overview",
+      "subtitle": "Real-time view of your team's time tracking.",
+      "totalEmployees": "Total Employees",
+      "currentlyClockedIn": "Currently Clocked In",
+      "hoursThisWeek": "Hours This Week",
+      "activeEmployees": "Active Employees",
+      "activeEmployeesDesc": "Employees active at the workplace right now.",
+      "weeklyHours": "Weekly Hours",
+      "weeklyHoursDesc": "Total hours worked per day across all employees.",
+      "noClockedIn": "No employees are currently clocked in.",
+      "table": {
+        "employee": "Employee",
+        "status": "Status",
+        "clockInTime": "Clock In Time",
+        "currentSession": "Current Session"
+      }
+    },
+    "employees": {
+      "title": "Employees",
+      "subtitle": "Manage your team and view their time logs.",
+      "search": "Search by name...",
+      "noEmployees": "No employees yet — generate an invite code to get started.",
+      "table": {
+        "name": "Name",
+        "status": "Status",
+        "hoursWeek": "Hours (Week)",
+        "hoursMonth": "Hours (Month)"
+      },
+      "detail": {
+        "profile": "Profile",
+        "hourlyWage": "Hourly Wage",
+        "monthlySummary": "Monthly Summary",
+        "totalHours": "Total Hours",
+        "totalEarnings": "Total Earnings",
+        "deactivate": "Deactivate Employee",
+        "history": "Session History",
+        "table": {
+          "date": "Date",
+          "in": "In",
+          "out": "Out",
+          "duration": "Duration",
+          "earnings": "Earnings"
+        }
+      }
+    },
+    "invites": {
+      "title": "Invite Codes",
+      "subtitle": "Manage codes for employees to join your business.",
+      "generate": "Generate new invite code",
+      "noCodes": "No codes yet — generate one to invite employees.",
+      "table": {
+        "code": "Code",
+        "created": "Created",
+        "status": "Status",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "copy": "Copy",
+      "used": "Used",
+      "available": "Available"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Manage your business profile and geofence radius.",
+      "businessName": "Business Name",
+      "address": "Business Address (For Geofencing)",
+      "verifyAddress": "Verify Address",
+      "verified": "Address verified",
+      "notVerified": "Address not verified",
+      "radius": "Work Radius",
+      "radiusNote": "Employees within this radius of your business location will be automatically clocked in.",
+      "language": "Language",
+      "dangerZone": "Danger Zone",
+      "cancelSub": "Cancel Subscription",
+      "cancelSubConfirm": "Are you sure? This action cannot be undone."
+    }
+  },
+  "login": {
+    "title": "Welcome back to GeoTime",
+    "description": "Enter your email and password to log in.",
+    "emailLabel": "Email Address",
+    "passwordLabel": "Password",
+    "signIn": "Sign In",
+    "noAccount": "Don't have an account?",
+    "signUpHere": "Sign up here",
+    "roleMissing": "Profile not found. Please contact support."
+  },
+  "employee": {
+    "dashboard": {
+      "title": "My Dashboard",
+      "weeklyChart": "Weekly Activity"
+    },
+    "status": {
+      "clockedIn": "Clocked In",
+      "clockedOut": "Clocked Out"
+    },
+    "stats": {
+      "today": "Today",
+      "week": "This Week",
+      "month": "This Month",
+      "estimated": "Estimated Earnings"
+    },
+    "actions": {
+      "clockIn": "Clock In",
+      "clockOut": "Clock Out"
+    },
+    "devTools": {
+      "title": "🛠 Dev Tools",
+      "simulateLocation": "Simulate Location",
+      "simulateAtWork": "Simulate at work",
+      "simulateAway": "Simulate away",
+      "distance": "Distance to work",
+      "forceClockIn": "Force Clock In",
+      "forceClockOut": "Force Clock Out",
+      "statusAllowed": "Would clock in",
+      "statusDenied": "Too far to clock in"
+    }
+  },
+  "superAdmin": {
+    "nav": {
+      "dashboard": "Platform Overview",
+      "adminView": "Admin View",
+      "signOut": "Sign Out",
+      "role": "Super Admin"
+    },
+    "header": {
+      "platform": "Platform Administration"
+    },
+    "dashboard": {
+      "title": "Platform Overview",
+      "subtitle": "Monitor all businesses and subscriptions across the platform."
+    },
+    "stats": {
+      "totalBusinesses": "Total Businesses",
+      "totalEmployees": "Total Employees",
+      "activeSubscriptions": "Active Subscriptions",
+      "monthlyRevenue": "Monthly Revenue"
+    },
+    "businesses": {
+      "title": "All Businesses",
+      "subtitle": "Every business registered on the platform.",
+      "empty": "No businesses registered yet.",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "employees": "Employees",
+      "recentSessions": "Recent Sessions",
+      "recentSessionsDesc": "Last 20 time tracking sessions for this business.",
+      "table": {
+        "name": "Business Name",
+        "address": "Address",
+        "employees": "Employees",
+        "subscription": "Subscription",
+        "created": "Joined"
+      }
+    },
+    "recentSignups": {
+      "title": "Recent Signups",
+      "subtitle": "The last 10 businesses that joined the platform.",
+      "empty": "No signups yet."
+    }
+  }
+}

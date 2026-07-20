@@ -1,66 +1,52 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import styles from './page.module.css';
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className={styles.main}>
+      <div className={styles.hero}>
+        <div className={styles.heroContent}>
+          <div className="animate-fade-in">
+            <span className={styles.badge}>Next Generation Time Tracking</span>
+            <h1 className={styles.title}>
+              Seamless Geofenced <br/>
+              <span className="text-gradient">Time Management</span>
+            </h1>
+            <p className={styles.subtitle}>
+              Automate your team's clock-ins and clock-outs. Employees simply walk into the geofenced area, and GeoTime does the rest.
+            </p>
+            <div className={styles.actions}>
+              <Link href="/signup" className="btn btn-primary">
+                Get Started — 200 SEK/mo
+              </Link>
+              <Link href="/login" className="btn btn-secondary">
+                Employee Login
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        
+        {/* Decorative Background Elements */}
+        <div className={styles.glow1}></div>
+        <div className={styles.glow2}></div>
+      </div>
+      
+      <section className={styles.features}>
+        <div className={`container ${styles.featuresGrid}`}>
+          <div className={`glass-panel ${styles.featureCard}`}>
+            <h3>GPS Automation</h3>
+            <p>Employees are automatically clocked in when entering the work radius, and clocked out when they leave.</p>
+          </div>
+          <div className={`glass-panel ${styles.featureCard}`}>
+            <h3>Real-time Dashboard</h3>
+            <p>Business owners get a birds-eye view of who is currently working and total hours for the week.</p>
+          </div>
+          <div className={`glass-panel ${styles.featureCard}`}>
+            <h3>Earnings Calculator</h3>
+            <p>Employees can enter their hourly wage and watch their earnings accumulate in real-time.</p>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
