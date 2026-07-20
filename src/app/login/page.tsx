@@ -20,7 +20,7 @@ export default function LoginPage() {
   const supabase = createClient()
   const { t } = useTranslation()
 
-const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
@@ -32,12 +32,12 @@ const handleLogin = async (e: React.FormEvent) => {
       })
 
       if (authError) {
-        setError([authError.me](https://authError.me)ssage)
+        setError(authError.message)
         setIsLoading(false)
         return
       }
 
-      // Hämta användarens roll från profiles
+      // Haemtar anv'aendarens roll fraan profiles
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
@@ -46,7 +46,7 @@ const handleLogin = async (e: React.FormEvent) => {
 
       const role = profile?.role || 'employee'
 
-      // Hård redirect — ingen loop
+      // Haard redirect -- ingen loop
       if (role === 'super_admin') {
         window.location.href = '/superadmin'
       } else if (role === 'admin') {
@@ -60,7 +60,6 @@ const handleLogin = async (e: React.FormEvent) => {
       setIsLoading(false)
     }
   }
-
 
   return (
     <main className="flex items-center justify-center min-h-screen relative p-4 overflow-hidden">
@@ -81,7 +80,7 @@ const handleLogin = async (e: React.FormEvent) => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="[name@company.com](mailto:name@company.com)"
+              placeholder="name@company.com"
               required
             />
             <Input
@@ -89,7 +88,7 @@ const handleLogin = async (e: React.FormEvent) => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="•••••••"
+              placeholder="*******"
               required
             />
 
