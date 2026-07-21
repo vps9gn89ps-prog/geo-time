@@ -55,20 +55,25 @@ export default function DashboardLayoutClient({ children }: { children: React.Re
           .from('employees')
           .select('full_name, email, business_id')
           .eq('email', user.email)
-          .single()
+          .maybeSingle()
+
+        if (!emp) {
+          window.location.replace('/login')
+          return
+        }
 
         setProfile({
-          full_name: emp?.full_name || prof.full_name || '',
-          email: emp?.email || prof.email || user.email || '',
+          full_name: emp.full_name || prof.full_name || '',
+          email: emp.email || prof.email || user.email || '',
         })
 
-        const businessId = emp?.business_id || prof.business_id
+        const businessId = emp.business_id || prof.business_id
         if (businessId) {
           const { data: biz } = await supabase
             .from('businesses')
             .select('name')
             .eq('id', businessId)
-            .single()
+            .maybeSingle()
 
           if (biz) setBusinessName(biz.name)
         }

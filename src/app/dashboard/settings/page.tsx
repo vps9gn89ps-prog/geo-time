@@ -21,6 +21,7 @@ export default function DashboardSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [geocoding, setGeocoding] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [businessId, setBusinessId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
@@ -78,7 +79,9 @@ export default function DashboardSettingsPage() {
 
   const showSuccess = (message: string) => {
     setSuccess(message)
+    setSaved(true)
     window.setTimeout(() => setSuccess(null), 2200)
+    window.setTimeout(() => setSaved(false), 2200)
   }
 
   const handleGeocode = async () => {
@@ -267,7 +270,7 @@ export default function DashboardSettingsPage() {
             disabled={saving}
             className="min-h-[48px] w-full bg-emerald-600 text-base text-white hover:bg-emerald-700"
           >
-            Spara plats
+            {saved ? 'Sparad' : 'Spara plats'}
           </Button>
         </CardContent>
       </Card>
