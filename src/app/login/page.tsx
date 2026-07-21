@@ -13,16 +13,23 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [debug, setDebug] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const supabase = createClient()
   const { t } = useTranslation()
+
+  const addDebug = (msg: string) => {
+    setDebug(prev => [...prev, msg])
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
+    setDebug([])
 
     try {
+      addDebug('1. Signing in...')
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -30,17 +37,35 @@ export default function LoginPage() {
 
       if (authError) {
         setError(authError.message)
+        addDebug('FAIL: ' + authError.message)
         setIsLoading(false)
         return
       }
 
-      if (!authData.user) {
-        setError('No user returned')
+      addDebug('2. Auth OK, user: ' + authData.user?.id)
+
+      // Check if session is stored
+      addDebug('3. Checking session...')
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError) {
+        addDebug('FAIL session: ' + sessionError.message)
+      }
+      if (!session) {
+        addDebug('FAIL: No session stored')
         setIsLoading(false)
         return
       }
+      addDebug('4. Session OK')
+
+      // Check if cookies are actually set in browser
+      addDebug('5. Checking cookies...')
+      const cookies = document.cookie
+      const hasSbCookie = cookies.includes('sb-')
+      addDebug('6. Cookie check: ' + (hasSbCookie ? 'FOUND sb- cookies' : 'NO sb- cookies found!'))
+      addDebug('   document.cookie = ' + (cookies.substring(0, 100) + '...'))
 
       // Fetch role
+      addDebug('7. Fetching profile...')
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
@@ -48,18 +73,29 @@ export default function LoginPage() {
         .single()
 
       const role = profile?.role || 'employee'
+      addDebug('8. Role: ' + role)
 
       let destination = '/dashboard'
       if (role === 'super_admin') destination = '/superadmin'
       else if (role === 'admin') destination = '/admin'
 
-      // Small delay to ensure cookie is set
-      await new Promise(r => setTimeout(r, 500))
+      addDebug('9. Redirecting to ' + destination + ' in 1.5s...')
 
-      // Use replace to avoid back button issues
+      await new Promise(r => setTimeout(r, 1500))
+
+      // Double-check cookie still exists
+      const cookies2 = document.cookie
+      if (!cookies2.includes('sb-')) {
+        addDebug('FAIL: Cookie disappeared after delay!')
+        setIsLoading(false)
+        return
+      }
+
+      addDebug('10. Cookie still present, navigating...')
       window.location.replace(destination)
 
     } catch (err) {
+      addDebug('EXCEPTION: ' + String(err))
       setError('Login failed. Please try again.')
       setIsLoading(false)
     }
@@ -97,8 +133,16 @@ export default function LoginPage() {
             />
 
             {error && (
-              <div className="p-3 text-sm text-[var(--danger)] bg-[var(--danger)]/10 border border-[var(--danger)]/20 rounded-md">
+              <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
                 {error}
+              </div>
+            )}
+
+            {debug.length > 0 && (
+              <div className="p-3 text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded-md font-mono space-y-1">
+                {debug.map((line, i) => (
+                  <div key={i}>{line}</div>
+                ))}
               </div>
             )}
 
