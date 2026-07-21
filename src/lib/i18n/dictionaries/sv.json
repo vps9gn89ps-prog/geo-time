@@ -19,10 +19,7 @@
       "signOut": "Logga ut"
     },
     "header": {
-      "activeSubscription": "Aktiv Prenumeration",
-      "inactiveSubscription": "Inaktiv",
-      "bannerMessage": "Din prenumeration är inaktiv. Slutför betalningen för att aktivera ditt konto och låta anställda spåra tid.",
-      "completePayment": "Slutför Betalning"
+      "invoiceBilling": "Fakturering"
     },
     "dashboard": {
       "title": "Översikt",
@@ -46,12 +43,32 @@
       "title": "Anställda",
       "subtitle": "Hantera ditt team och se deras tidsloggar.",
       "search": "Sök på namn...",
+      "addEmployee": "Lägg till anställd",
+      "inviteEmployee": "Bjud in medarbetare",
+      "employeeList": "Anställdslista",
+      "inviteCodes": "Inbjudningskoder",
+      "activeInviteCodes": "Aktiva inbjudningskoder",
+      "noInviteCodes": "Inga inbjudningskoder — skapa en för att bjuda in anställda.",
       "noEmployees": "Inga anställda än — skapa en inbjudningskod för att komma igång.",
+      "deactivate": "Ta bort",
+      "activate": "Aktivera",
+      "confirmDeactivate": "Vill du inaktivera denna anställd?",
+      "confirmActivate": "Vill du aktivera denna anställd?",
+      "modal": {
+        "title": "Inbjudningskod skapad",
+        "description": "Dela denna kod eller länk med din anställda. Koden gäller i 7 dagar.",
+        "copyCode": "Kopiera kod",
+        "copyLink": "Kopiera länk",
+        "linkLabel": "Registreringslänk",
+        "close": "Stäng",
+        "copied": "Kopierat!"
+      },
       "table": {
         "name": "Namn",
+        "email": "E-post",
         "status": "Status",
         "hoursWeek": "Timmar (vecka)",
-        "hoursMonth": "Timmar (månad)"
+        "actions": "Åtgärder"
       },
       "detail": {
         "profile": "Profil",
@@ -88,18 +105,42 @@
     },
     "settings": {
       "title": "Inställningar",
-      "subtitle": "Hantera din företagsprofil och geofence-radie.",
+      "subtitle": "Hantera din företagsprofil, geofence och arbetstider.",
+      "saved": "Sparat!",
+      "sections": {
+        "businessDetails": "Företagsuppgifter",
+        "businessDetailsDesc": "Grundläggande information om ditt företag.",
+        "geofence": "Geofence",
+        "geofenceDesc": "Arbetsplatsens position och tillåten radie för instämpling.",
+        "workHours": "Arbetstider",
+        "workHoursDesc": "Standard arbetstider för ditt team.",
+        "language": "Språk",
+        "languageDesc": "Välj språk för adminpanelen.",
+        "billing": "Fakturering",
+        "billingDesc": "Information om fakturering av GeoTime."
+      },
       "businessName": "Företagsnamn",
-      "address": "Arbetsplatsens adress (För geofencing)",
+      "contactEmail": "E-post",
+      "phone": "Telefon",
+      "address": "Adress",
       "verifyAddress": "Verifiera adress",
       "verified": "Adress verifierad",
       "notVerified": "Adress ej verifierad",
+      "coordinateHelper": "Om koordinaterna är felaktiga kan du justera dem manuellt.",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "mapPreview": "Kartförhandsvisning",
+      "mapUnavailable": "Verifiera adressen eller ange koordinater för att se kartan.",
       "radius": "Arbetsradie",
-      "radiusNote": "Anställda inom denna radie från din arbetsplats loggas in automatiskt.",
+      "radiusNote": "Anställda inom denna radie från arbetsplatsen kan stämpla in.",
       "language": "Språk",
-      "dangerZone": "Farlig Zon",
-      "cancelSub": "Avbryt Prenumeration",
-      "cancelSubConfirm": "Är du säker? Detta kan inte ångras."
+      "languageSv": "Svenska",
+      "languageEn": "English",
+      "workStartTime": "Starttid",
+      "workEndTime": "Sluttid",
+      "breakDuration": "Rastlängd (min)",
+      "billingStatus": "Faktura skickas via e-post varje månad",
+      "billingInfo": "Ditt företag faktureras via e-post varje månad. Ingen betalning hanteras i appen."
     }
   },
   "login": {
@@ -113,13 +154,24 @@
     "roleMissing": "Profil hittades inte. Kontakta supporten."
   },
   "employee": {
+    "nav": {
+      "dashboard": "Översikt",
+      "clock": "Stämpla in/ut",
+      "settings": "Inställningar",
+      "signOut": "Logga ut"
+    },
     "dashboard": {
       "title": "Min Översikt",
-      "weeklyChart": "Veckoaktivitet"
+      "weeklyChart": "Veckoaktivitet",
+      "weeklySummary": "Sammanfattning av dina arbetstimmar denna vecka.",
+      "recentSessions": "Senaste pass"
     },
     "status": {
-      "clockedIn": "Inloggad",
-      "clockedOut": "Utloggad"
+      "label": "Nuvarande status",
+      "clockedIn": "Instämplad",
+      "clockedOut": "Utstämplad",
+      "since": "Sedan",
+      "ongoing": "Pågående"
     },
     "stats": {
       "today": "Idag",
@@ -128,19 +180,29 @@
       "estimated": "Uppskattad lön"
     },
     "actions": {
-      "clockIn": "Logga in",
-      "clockOut": "Logga ut"
+      "clockIn": "Stämpla in",
+      "clockOut": "Stämpla ut"
+    },
+    "gps": {
+      "locating": "Hämtar GPS-position...",
+      "inRange": "Inom räckvidd",
+      "outOfRange": "Utanför räckvidd",
+      "unsupported": "GPS stöds inte i denna webbläsare.",
+      "permissionDenied": "Platstjänster nekad. Aktivera i webbläsarens inställningar.",
+      "unavailable": "Kunde inte hämta din position.",
+      "timeout": "Tidsgräns vid hämtning av position."
     },
     "devTools": {
       "title": "🛠 Utvecklarverktyg",
+      "description": "Simulera GPS-plats för test (endast utveckling).",
       "simulateLocation": "Simulera plats",
       "simulateAtWork": "Simulera på plats",
       "simulateAway": "Simulera borta",
       "distance": "Avstånd till jobbet",
-      "forceClockIn": "Tvinga Logga in",
-      "forceClockOut": "Tvinga Logga ut",
-      "statusAllowed": "Skulle logga in",
-      "statusDenied": "För långt bort"
+      "forceClockIn": "Tvinga instämpling",
+      "forceClockOut": "Tvinga utstämpling",
+      "statusAllowed": "Skulle stämpla in",
+      "statusDenied": "För långt bort för instämpling"
     }
   },
   "superAdmin": {
@@ -160,8 +222,7 @@
     "stats": {
       "totalBusinesses": "Totalt Företag",
       "totalEmployees": "Totalt Anställda",
-      "activeSubscriptions": "Aktiva Prenumerationer",
-      "monthlyRevenue": "Månadsintäkt"
+      "invoiceBilling": "Fakturering"
     },
     "businesses": {
       "title": "Alla Företag",
@@ -176,7 +237,7 @@
         "name": "Företagsnamn",
         "address": "Adress",
         "employees": "Anställda",
-        "subscription": "Prenumeration",
+        "billing": "Fakturering",
         "created": "Registrerad"
       }
     },

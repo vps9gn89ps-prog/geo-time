@@ -19,10 +19,7 @@
       "signOut": "Sign Out"
     },
     "header": {
-      "activeSubscription": "Active Subscription",
-      "inactiveSubscription": "Inactive",
-      "bannerMessage": "Your subscription is inactive. Complete payment to activate your account and allow employees to track time.",
-      "completePayment": "Complete Payment"
+      "invoiceBilling": "Invoice Billing"
     },
     "dashboard": {
       "title": "Overview",
@@ -46,12 +43,32 @@
       "title": "Employees",
       "subtitle": "Manage your team and view their time logs.",
       "search": "Search by name...",
+      "addEmployee": "Add Employee",
+      "inviteEmployee": "Invite Employee",
+      "employeeList": "Employee List",
+      "inviteCodes": "Invite Codes",
+      "activeInviteCodes": "Active Invite Codes",
+      "noInviteCodes": "No invite codes — generate one to invite employees.",
       "noEmployees": "No employees yet — generate an invite code to get started.",
+      "deactivate": "Remove",
+      "activate": "Activate",
+      "confirmDeactivate": "Deactivate this employee?",
+      "confirmActivate": "Activate this employee?",
+      "modal": {
+        "title": "Invite Code Created",
+        "description": "Share this code or link with your employee. The code expires in 7 days.",
+        "copyCode": "Copy Code",
+        "copyLink": "Copy Link",
+        "linkLabel": "Signup Link",
+        "close": "Close",
+        "copied": "Copied!"
+      },
       "table": {
         "name": "Name",
+        "email": "Email",
         "status": "Status",
         "hoursWeek": "Hours (Week)",
-        "hoursMonth": "Hours (Month)"
+        "actions": "Actions"
       },
       "detail": {
         "profile": "Profile",
@@ -88,18 +105,42 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Manage your business profile and geofence radius.",
+      "subtitle": "Manage your business profile, geofence, and work hours.",
+      "saved": "Saved!",
+      "sections": {
+        "businessDetails": "Business Details",
+        "businessDetailsDesc": "Basic information about your business.",
+        "geofence": "Geofence",
+        "geofenceDesc": "Workplace location and allowed clock-in radius.",
+        "workHours": "Work Hours",
+        "workHoursDesc": "Default working hours for your team.",
+        "language": "Language",
+        "languageDesc": "Choose the language for the admin panel.",
+        "billing": "Billing",
+        "billingDesc": "Information about GeoTime billing."
+      },
       "businessName": "Business Name",
-      "address": "Business Address (For Geofencing)",
+      "contactEmail": "Email",
+      "phone": "Phone",
+      "address": "Address",
       "verifyAddress": "Verify Address",
       "verified": "Address verified",
       "notVerified": "Address not verified",
+      "coordinateHelper": "If the coordinates are inaccurate, you can adjust them manually.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "mapPreview": "Map Preview",
+      "mapUnavailable": "Verify the address or enter coordinates to see the map.",
       "radius": "Work Radius",
-      "radiusNote": "Employees within this radius of your business location will be automatically clocked in.",
+      "radiusNote": "Employees within this radius of the workplace can clock in.",
       "language": "Language",
-      "dangerZone": "Danger Zone",
-      "cancelSub": "Cancel Subscription",
-      "cancelSubConfirm": "Are you sure? This action cannot be undone."
+      "languageSv": "Svenska",
+      "languageEn": "English",
+      "workStartTime": "Start Time",
+      "workEndTime": "End Time",
+      "breakDuration": "Break Duration (min)",
+      "billingStatus": "Invoice sent by email every month",
+      "billingInfo": "Your business is billed by email each month. No payment is handled in the app."
     }
   },
   "login": {
@@ -113,13 +154,24 @@
     "roleMissing": "Profile not found. Please contact support."
   },
   "employee": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "clock": "Clock In/Out",
+      "settings": "Settings",
+      "signOut": "Sign Out"
+    },
     "dashboard": {
       "title": "My Dashboard",
-      "weeklyChart": "Weekly Activity"
+      "weeklyChart": "Weekly Activity",
+      "weeklySummary": "Summary of your working hours this week.",
+      "recentSessions": "Recent Sessions"
     },
     "status": {
+      "label": "Current status",
       "clockedIn": "Clocked In",
-      "clockedOut": "Clocked Out"
+      "clockedOut": "Clocked Out",
+      "since": "Since",
+      "ongoing": "Ongoing"
     },
     "stats": {
       "today": "Today",
@@ -131,8 +183,18 @@
       "clockIn": "Clock In",
       "clockOut": "Clock Out"
     },
+    "gps": {
+      "locating": "Getting GPS location...",
+      "inRange": "Within range",
+      "outOfRange": "Out of range",
+      "unsupported": "GPS is not supported in this browser.",
+      "permissionDenied": "Location permission denied. Enable it in browser settings.",
+      "unavailable": "Could not get your location.",
+      "timeout": "Timed out getting location."
+    },
     "devTools": {
       "title": "🛠 Dev Tools",
+      "description": "Simulate GPS location for testing (development only).",
       "simulateLocation": "Simulate Location",
       "simulateAtWork": "Simulate at work",
       "simulateAway": "Simulate away",
@@ -160,8 +222,7 @@
     "stats": {
       "totalBusinesses": "Total Businesses",
       "totalEmployees": "Total Employees",
-      "activeSubscriptions": "Active Subscriptions",
-      "monthlyRevenue": "Monthly Revenue"
+      "invoiceBilling": "Invoice Billing"
     },
     "businesses": {
       "title": "All Businesses",
@@ -176,7 +237,7 @@
         "name": "Business Name",
         "address": "Address",
         "employees": "Employees",
-        "subscription": "Subscription",
+        "billing": "Billing",
         "created": "Joined"
       }
     },

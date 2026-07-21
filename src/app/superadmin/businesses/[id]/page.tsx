@@ -33,7 +33,7 @@ export default function SuperAdminBusinessPage({ params }: { params: { id: strin
   const router = useRouter()
 
   const [loading, setLoading] = useState(true)
-  const [business, setBusiness] = useState<{ name: string; address: string | null; subscription_status: string } | null>(null)
+  const [business, setBusiness] = useState<{ name: string; address: string | null; billing_type: string } | null>(null)
   const [employees, setEmployees] = useState<Employee[]>([])
   const [sessions, setSessions] = useState<Session[]>([])
 
@@ -47,7 +47,7 @@ export default function SuperAdminBusinessPage({ params }: { params: { id: strin
 
       const { data: biz } = await supabase
         .from('businesses')
-        .select('name, address, subscription_status')
+        .select('name, address, billing_type')
         .eq('id', params.id)
         .single()
       setBusiness(biz)
@@ -102,10 +102,10 @@ export default function SuperAdminBusinessPage({ params }: { params: { id: strin
           <h1 className="text-2xl font-bold text-[var(--text-primary)]">{business.name}</h1>
           <p className="text-[var(--text-secondary)] text-sm">{business.address || 'No address'}</p>
         </div>
-        {business.subscription_status === 'active' ? (
-          <Badge variant="success">{t('superAdmin.businesses.statusActive')}</Badge>
+        {business.billing_type === 'invoice' ? (
+          <Badge variant="success">Invoice</Badge>
         ) : (
-          <Badge variant="danger">{t('superAdmin.businesses.statusInactive')}</Badge>
+          <Badge variant="default">{business.billing_type}</Badge>
         )}
       </div>
 
@@ -118,29 +118,47 @@ export default function SuperAdminBusinessPage({ params }: { params: { id: strin
         </CardHeader>
         <CardContent>
           {employees.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('admin.employees.table.name')}</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>{t('admin.employees.table.status')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('admin.employees.table.name')}</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>{t('admin.employees.table.status')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {employees.map(emp => (
+                      <TableRow key={emp.id}>
+                        <TableCell className="font-medium">{emp.full_name}</TableCell>
+                        <TableCell className="text-[var(--text-secondary)]">{emp.email}</TableCell>
+                        <TableCell>
+                          {emp.is_active
+                            ? <Badge variant="success">{t('common.active')}</Badge>
+                            : <Badge variant="default">{t('common.inactive')}</Badge>
+                          }
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <div className="md:hidden space-y-3">
                 {employees.map(emp => (
-                  <TableRow key={emp.id}>
-                    <TableCell className="font-medium">{emp.full_name}</TableCell>
-                    <TableCell className="text-[var(--text-secondary)]">{emp.email}</TableCell>
-                    <TableCell>
+                  <div key={emp.id} className="p-4 border border-[var(--border-color)] rounded-lg">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="font-medium text-[var(--text-primary)]">{emp.full_name}</div>
                       {emp.is_active
                         ? <Badge variant="success">{t('common.active')}</Badge>
                         : <Badge variant="default">{t('common.inactive')}</Badge>
                       }
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <div className="text-sm text-[var(--text-secondary)]">{emp.email}</div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            </>
           ) : (
             <div className="text-center py-8 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] rounded-lg">
               {t('admin.employees.noEmployees')}
@@ -159,32 +177,54 @@ export default function SuperAdminBusinessPage({ params }: { params: { id: strin
         </CardHeader>
         <CardContent>
           {sessions.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('admin.employees.detail.table.date')}</TableHead>
-                  <TableHead>{t('admin.employees.detail.table.in')}</TableHead>
-                  <TableHead>{t('admin.employees.detail.table.out')}</TableHead>
-                  <TableHead>{t('admin.employees.detail.table.duration')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('admin.employees.detail.table.date')}</TableHead>
+                      <TableHead>{t('admin.employees.detail.table.in')}</TableHead>
+                      <TableHead>{t('admin.employees.detail.table.out')}</TableHead>
+                      <TableHead>{t('admin.employees.detail.table.duration')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {sessions.map(sess => (
+                      <TableRow key={sess.id}>
+                        <TableCell>{format(new Date(sess.clock_in), 'MMM d, yyyy')}</TableCell>
+                        <TableCell>{format(new Date(sess.clock_in), 'HH:mm')}</TableCell>
+                        <TableCell>
+                          {sess.clock_out ? format(new Date(sess.clock_out), 'HH:mm') : (
+                            <Badge variant="success">Active</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {sess.duration_minutes ? (sess.duration_minutes / 60).toFixed(1) + 'h' : '—'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <div className="md:hidden space-y-3">
                 {sessions.map(sess => (
-                  <TableRow key={sess.id}>
-                    <TableCell>{format(new Date(sess.clock_in), 'MMM d, yyyy')}</TableCell>
-                    <TableCell>{format(new Date(sess.clock_in), 'HH:mm')}</TableCell>
-                    <TableCell>
-                      {sess.clock_out ? format(new Date(sess.clock_out), 'HH:mm') : (
+                  <div key={sess.id} className="p-4 border border-[var(--border-color)] rounded-lg">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="font-medium text-[var(--text-primary)]">{format(new Date(sess.clock_in), 'MMM d, yyyy')}</div>
+                      {sess.clock_out ? (
+                        <Badge variant="default">{format(new Date(sess.clock_out), 'HH:mm')}</Badge>
+                      ) : (
                         <Badge variant="success">Active</Badge>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      {sess.duration_minutes ? (sess.duration_minutes / 60).toFixed(1) + 'h' : '—'}
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <div className="flex gap-4 text-sm text-[var(--text-secondary)]">
+                      <span>In: {format(new Date(sess.clock_in), 'HH:mm')}</span>
+                      <span>Duration: {sess.duration_minutes ? (sess.duration_minutes / 60).toFixed(1) + 'h' : '—'}</span>
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            </>
           ) : (
             <div className="text-center py-8 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] rounded-lg">
               No sessions recorded.

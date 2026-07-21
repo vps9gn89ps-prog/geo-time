@@ -7,7 +7,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
-import { Building2, Users, CreditCard, TrendingUp, Clock } from 'lucide-react'
+import { Building2, Users, CreditCard, Clock } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n/client'
 import { format } from 'date-fns'
 import Link from 'next/link'
@@ -16,7 +16,7 @@ interface Business {
   id: string
   name: string
   address: string | null
-  subscription_status: string
+  billing_type: string
   created_at: string
   employee_count?: number
 }
@@ -49,7 +49,7 @@ export default function SuperAdminDashboard() {
 
       const { data: bizData } = await supabase
         .from('businesses')
-        .select('id, name, address, subscription_status, created_at')
+        .select('id, name, address, billing_type, created_at')
         .order('created_at', { ascending: false })
 
       const { data: empData } = await supabase
@@ -71,7 +71,7 @@ export default function SuperAdminDashboard() {
       setBusinesses(enriched)
       setRecentSignups(enriched.slice(0, 10))
     } catch (e) {
-      console.error(e)
+      // Error handling
     } finally {
       setLoading(false)
     }
@@ -82,8 +82,7 @@ export default function SuperAdminDashboard() {
   }, [])
 
   const totalBusinesses = businesses.length
-  const activeSubscriptions = businesses.filter(b => b.subscription_status === 'active').length
-  const monthlyRevenue = activeSubscriptions * 200
+  const invoiceBilling = businesses.filter(b => b.billing_type === 'invoice').length
 
   if (loading) {
     return (
@@ -117,14 +116,9 @@ export default function SuperAdminDashboard() {
           icon={<Users size={20} />}
         />
         <StatCard
-          title={t('superAdmin.stats.activeSubscriptions')}
-          value={activeSubscriptions}
+          title={t('superAdmin.stats.invoiceBilling')}
+          value={invoiceBilling}
           icon={<CreditCard size={20} />}
-        />
-        <StatCard
-          title={t('superAdmin.stats.monthlyRevenue')}
-          value={monthlyRevenue + ' kr'}
-          icon={<TrendingUp size={20} />}
         />
       </div>
 
@@ -135,50 +129,82 @@ export default function SuperAdminDashboard() {
         </CardHeader>
         <CardContent>
           {businesses.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('superAdmin.businesses.table.name')}</TableHead>
-                  <TableHead>{t('superAdmin.businesses.table.address')}</TableHead>
-                  <TableHead>{t('superAdmin.businesses.table.employees')}</TableHead>
-                  <TableHead>{t('superAdmin.businesses.table.subscription')}</TableHead>
-                  <TableHead>{t('superAdmin.businesses.table.created')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('superAdmin.businesses.table.name')}</TableHead>
+                      <TableHead>{t('superAdmin.businesses.table.address')}</TableHead>
+                      <TableHead>{t('superAdmin.businesses.table.employees')}</TableHead>
+                      <TableHead>{t('superAdmin.businesses.table.billing')}</TableHead>
+                      <TableHead>{t('superAdmin.businesses.table.created')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {businesses.map((biz) => (
+                      <TableRow key={biz.id} className="cursor-pointer hover:bg-[var(--bg-secondary)]">
+                        <TableCell className="font-medium">
+                          <Link
+                            href={'/superadmin/businesses/' + biz.id}
+                            className="text-[var(--accent-primary)] hover:underline"
+                          >
+                            {biz.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-[var(--text-secondary)]">
+                          {biz.address || '\u2014'}
+                        </TableCell>
+                        <TableCell>
+                          <span className="flex items-center gap-1.5">
+                            <Users size={14} className="text-[var(--text-secondary)]" />
+                            {biz.employee_count}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          {biz.billing_type === 'invoice' ? (
+                            <Badge variant="success">Invoice</Badge>
+                          ) : (
+                            <Badge variant="default">{biz.billing_type}</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-[var(--text-secondary)] text-sm">
+                          {format(new Date(biz.created_at), 'MMM d, yyyy')}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <div className="md:hidden space-y-3">
                 {businesses.map((biz) => (
-                  <TableRow key={biz.id} className="cursor-pointer hover:bg-[var(--bg-secondary)]">
-                    <TableCell className="font-medium">
-                      <Link
-                        href={'/superadmin/businesses/' + biz.id}
-                        className="text-[var(--accent-primary)] hover:underline"
-                      >
-                        {biz.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-[var(--text-secondary)]">
-                      {biz.address || '\u2014'}
-                    </TableCell>
-                    <TableCell>
-                      <span className="flex items-center gap-1.5">
-                        <Users size={14} className="text-[var(--text-secondary)]" />
+                  <div
+                    key={biz.id}
+                    className="p-4 border border-[var(--border-color)] rounded-lg hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                    onClick={() => router.push('/superadmin/businesses/' + biz.id)}
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <div className="font-medium text-[var(--text-primary)]">{biz.name}</div>
+                        <div className="text-sm text-[var(--text-secondary)]">{biz.address || '\u2014'}</div>
+                      </div>
+                      {biz.billing_type === 'invoice' ? (
+                        <Badge variant="success">Invoice</Badge>
+                      ) : (
+                        <Badge variant="default">{biz.billing_type}</Badge>
+                      )}
+                    </div>
+                    <div className="flex gap-3 mt-3 text-sm text-[var(--text-secondary)]">
+                      <span className="flex items-center gap-1">
+                        <Users size={14} />
                         {biz.employee_count}
                       </span>
-                    </TableCell>
-                    <TableCell>
-                      {biz.subscription_status === 'active' ? (
-                        <Badge variant="success">{t('superAdmin.businesses.statusActive')}</Badge>
-                      ) : (
-                        <Badge variant="danger">{t('superAdmin.businesses.statusInactive')}</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-[var(--text-secondary)] text-sm">
-                      {format(new Date(biz.created_at), 'MMM d, yyyy')}
-                    </TableCell>
-                  </TableRow>
+                      <span>{format(new Date(biz.created_at), 'MMM d, yyyy')}</span>
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            </>
           ) : (
             <div className="text-center py-12 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] rounded-lg">
               {t('superAdmin.businesses.empty')}
@@ -218,10 +244,10 @@ export default function SuperAdminDashboard() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    {biz.subscription_status === 'active' ? (
-                      <Badge variant="success">{t('superAdmin.businesses.statusActive')}</Badge>
+                    {biz.billing_type === 'invoice' ? (
+                      <Badge variant="success">Invoice</Badge>
                     ) : (
-                      <Badge variant="danger">{t('superAdmin.businesses.statusInactive')}</Badge>
+                      <Badge variant="default">{biz.billing_type}</Badge>
                     )}
                     <span className="text-xs text-[var(--text-secondary)]">
                       {format(new Date(biz.created_at), 'MMM d, yyyy')}

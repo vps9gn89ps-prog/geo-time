@@ -1,7 +1,6 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/server'
-import Stripe from 'stripe'
 
 export async function createBusinessAccount(userId: string, email: string, businessName: string, address: string, lat: number, lng: number) {
   const supabaseAdmin = await createAdminClient()
@@ -16,6 +15,7 @@ export async function createBusinessAccount(userId: string, email: string, busin
         latitude: lat,
         longitude: lng,
         work_radius_meters: 300,
+        billing_type: 'invoice'
       })
       .select('id')
       .single()
@@ -28,40 +28,16 @@ export async function createBusinessAccount(userId: string, email: string, busin
       .insert({
         id: userId,
         email,
-        full_name: 'Business Admin', // Can be customized later
+        full_name: 'Business Admin',
         role: 'admin',
         business_id: business.id
       })
 
     if (profileError) throw new Error(profileError.message)
 
-    // 3. Create Stripe Checkout Session
-    if (!process.env.STRIPE_SECRET_KEY || !process.env.NEXT_PUBLIC_STRIPE_PRICE_ID) {
-      console.error('Stripe keys are missing. Skipping checkout redirect and returning to admin.')
-      return { success: true, redirect: '/admin' }
-    }
-
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      line_items: [
-        {
-          price: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID,
-          quantity: 1,
-        },
-      ],
-      mode: 'subscription',
-      success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin`,
-      client_reference_id: business.id, // very important for the webhook
-      customer_email: email,
-    })
-
-    return { success: true, redirect: session.url }
+    return { success: true, redirect: '/admin' }
 
   } catch (err: any) {
-    console.error('Error creating business account:', err)
     return { success: false, error: err.message }
   }
 }
@@ -120,7 +96,6 @@ export async function createEmployeeAccount(userId: string, email: string, fullN
     return { success: true, redirect: '/dashboard' }
 
   } catch (err: any) {
-    console.error('Error creating employee account:', err)
     return { success: false, error: err.message }
   }
 }

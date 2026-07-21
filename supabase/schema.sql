@@ -10,12 +10,16 @@ create table public.businesses (
   id uuid primary key default uuid_generate_v4(),
   name text not null,
   address text,
+  contact_email text,
+  contact_phone text,
   latitude numeric,
   longitude numeric,
   work_radius_meters integer default 100,
-  subscription_status text check (subscription_status in ('active', 'inactive', 'cancelled')) default 'inactive',
-  subscription_id text,
-  stripe_customer_id text,
+  work_start_time text default '09:00',
+  work_end_time text default '17:00',
+  break_duration integer default 30,
+  default_hourly_wage numeric,
+  billing_type text default 'invoice',
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 

@@ -92,7 +92,7 @@ export default function AdminDashboardPage() {
       setWeeklyData(chartData)
 
     } catch (error) {
-      console.error("Error fetching dashboard data:", error)
+      // Error handling
     } finally {
       setLoading(false)
     }
@@ -106,7 +106,14 @@ export default function AdminDashboardPage() {
   }, [])
 
   if (loading) {
-    return <div className="animate-pulse text-[var(--text-primary)]">{t('common.loading')}</div>
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="inline-block w-8 h-8 border-4 border-[var(--accent-primary)] border-t-transparent rounded-full animate-spin mb-4"></div>
+          <p className="text-[var(--text-secondary)]">{t('common.loading')}</p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -142,33 +149,52 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             {activeSessions.length > 0 ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('admin.dashboard.table.employee')}</TableHead>
-                    <TableHead>{t('admin.dashboard.table.status')}</TableHead>
-                    <TableHead>{t('admin.dashboard.table.clockInTime')}</TableHead>
-                    <TableHead>{t('admin.dashboard.table.currentSession')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              <>
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t('admin.dashboard.table.employee')}</TableHead>
+                        <TableHead>{t('admin.dashboard.table.status')}</TableHead>
+                        <TableHead>{t('admin.dashboard.table.clockInTime')}</TableHead>
+                        <TableHead>{t('admin.dashboard.table.currentSession')}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {activeSessions.map((session) => (
+                        <TableRow key={session.id}>
+                          <TableCell className="font-medium">
+                            {session.employees?.full_name}
+                            <div className="text-xs text-[var(--text-secondary)] font-normal">{session.employees?.email}</div>
+                          </TableCell>
+                          <TableCell><Badge variant="success">{t('common.active')}</Badge></TableCell>
+                          <TableCell>{new Date(session.clock_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
+                          <TableCell>
+                            <span className="text-[var(--accent-primary)] font-medium">
+                              {formatDistanceToNow(new Date(session.clock_in))}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <div className="md:hidden space-y-3">
                   {activeSessions.map((session) => (
-                    <TableRow key={session.id}>
-                      <TableCell className="font-medium">
-                        {session.employees?.full_name}
-                        <div className="text-xs text-[var(--text-secondary)] font-normal">{session.employees?.email}</div>
-                      </TableCell>
-                      <TableCell><Badge variant="success">{t('common.active')}</Badge></TableCell>
-                      <TableCell>{new Date(session.clock_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
-                      <TableCell>
-                        <span className="text-[var(--accent-primary)] font-medium">
-                          {formatDistanceToNow(new Date(session.clock_in))}
-                        </span>
-                      </TableCell>
-                    </TableRow>
+                    <div key={session.id} className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="font-medium text-[var(--text-primary)]">{session.employees?.full_name}</div>
+                        <Badge variant="success">{t('common.active')}</Badge>
+                      </div>
+                      <div className="text-sm text-[var(--text-secondary)] mb-2">{session.employees?.email}</div>
+                      <div className="flex gap-4 text-sm">
+                        <span className="text-[var(--text-secondary)]">Clock in: {new Date(session.clock_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                        <span className="text-[var(--accent-primary)] font-medium">{formatDistanceToNow(new Date(session.clock_in))}</span>
+                      </div>
+                    </div>
                   ))}
-                </TableBody>
-              </Table>
+                </div>
+              </>
             ) : (
               <div className="text-center py-8 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] rounded-lg">
                 {t('admin.dashboard.noClockedIn')}

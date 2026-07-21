@@ -61,7 +61,16 @@ export default function EmployeeDetailPage() {
     return `${h}h ${m}m`
   }
 
-  if (loading) return <div className="text-white animate-pulse">{t('common.loading')}</div>
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="inline-block w-8 h-8 border-4 border-[var(--accent-primary)] border-t-transparent rounded-full animate-spin mb-4"></div>
+          <p className="text-[var(--text-secondary)]">{t('common.loading')}</p>
+        </div>
+      </div>
+    )
+  }
   if (!employee) return <div className="text-white">Employee not found.</div>
 
   const monthStart = startOfMonth(new Date()).toISOString()
@@ -128,34 +137,61 @@ export default function EmployeeDetailPage() {
             </CardHeader>
             <CardContent className="p-0 border-t border-[var(--border-color)]">
               {sessions.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('admin.employees.detail.table.date')}</TableHead>
-                      <TableHead>{t('admin.employees.detail.table.in')}</TableHead>
-                      <TableHead>{t('admin.employees.detail.table.out')}</TableHead>
-                      <TableHead>{t('admin.employees.detail.table.duration')}</TableHead>
-                      <TableHead>{t('admin.employees.detail.table.earnings')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
+                <>
+                  <div className="hidden md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t('admin.employees.detail.table.date')}</TableHead>
+                          <TableHead>{t('admin.employees.detail.table.in')}</TableHead>
+                          <TableHead>{t('admin.employees.detail.table.out')}</TableHead>
+                          <TableHead>{t('admin.employees.detail.table.duration')}</TableHead>
+                          <TableHead>{t('admin.employees.detail.table.earnings')}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {sessions.map(s => (
+                          <TableRow key={s.id}>
+                            <TableCell>{new Date(s.clock_in).toLocaleDateString()}</TableCell>
+                            <TableCell>{new Date(s.clock_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
+                            <TableCell>
+                              {s.clock_out ? new Date(s.clock_out).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : <Badge variant="info">Active</Badge>}
+                            </TableCell>
+                            <TableCell className="font-medium text-[var(--accent-primary)]">
+                              {formatDuration(s.duration_minutes)}
+                            </TableCell>
+                            <TableCell>
+                              {s.earnings ? `${Number(s.earnings).toFixed(0)} SEK` : '-'}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                  <div className="md:hidden space-y-3 p-4">
                     {sessions.map(s => (
-                      <TableRow key={s.id}>
-                        <TableCell>{new Date(s.clock_in).toLocaleDateString()}</TableCell>
-                        <TableCell>{new Date(s.clock_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
-                        <TableCell>
-                          {s.clock_out ? new Date(s.clock_out).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : <Badge variant="info">Active</Badge>}
-                        </TableCell>
-                        <TableCell className="font-medium text-[var(--accent-primary)]">
-                          {formatDuration(s.duration_minutes)}
-                        </TableCell>
-                        <TableCell>
-                          {s.earnings ? `${Number(s.earnings).toFixed(0)} SEK` : '-'}
-                        </TableCell>
-                      </TableRow>
+                      <div key={s.id} className="p-4 border border-[var(--border-color)] rounded-lg">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="font-medium text-[var(--text-primary)]">{new Date(s.clock_in).toLocaleDateString()}</div>
+                          {s.clock_out ? (
+                            <Badge variant="default">{new Date(s.clock_out).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</Badge>
+                          ) : (
+                            <Badge variant="info">Active</Badge>
+                          )}
+                        </div>
+                        <div className="flex gap-4 text-sm text-[var(--text-secondary)] mb-2">
+                          <span>In: {new Date(s.clock_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                          <span className="font-medium text-[var(--accent-primary)]">{formatDuration(s.duration_minutes)}</span>
+                        </div>
+                        {s.earnings && (
+                          <div className="text-sm text-[var(--text-secondary)]">
+                            Earnings: {Number(s.earnings).toFixed(0)} SEK
+                          </div>
+                        )}
+                      </div>
                     ))}
-                  </TableBody>
-                </Table>
+                  </div>
+                </>
               ) : (
                 <div className="p-6 text-center text-[var(--text-secondary)]">
                   No sessions recorded yet.

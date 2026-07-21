@@ -13,23 +13,16 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [debug, setDebug] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const supabase = createClient()
   const { t } = useTranslation()
-
-  const addDebug = (msg: string) => {
-    setDebug(prev => [...prev, msg])
-  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
-    setDebug([])
 
     try {
-      addDebug('1. Signing in...')
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -37,35 +30,10 @@ export default function LoginPage() {
 
       if (authError) {
         setError(authError.message)
-        addDebug('FAIL: ' + authError.message)
         setIsLoading(false)
         return
       }
 
-      addDebug('2. Auth OK, user: ' + authData.user?.id)
-
-      // Check if session is stored
-      addDebug('3. Checking session...')
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-      if (sessionError) {
-        addDebug('FAIL session: ' + sessionError.message)
-      }
-      if (!session) {
-        addDebug('FAIL: No session stored')
-        setIsLoading(false)
-        return
-      }
-      addDebug('4. Session OK')
-
-      // Check if cookies are actually set in browser
-      addDebug('5. Checking cookies...')
-      const cookies = document.cookie
-      const hasSbCookie = cookies.includes('sb-')
-      addDebug('6. Cookie check: ' + (hasSbCookie ? 'FOUND sb- cookies' : 'NO sb- cookies found!'))
-      addDebug('   document.cookie = ' + (cookies.substring(0, 100) + '...'))
-
-      // Fetch role
-      addDebug('7. Fetching profile...')
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
@@ -73,48 +41,33 @@ export default function LoginPage() {
         .single()
 
       const role = profile?.role || 'employee'
-      addDebug('8. Role: ' + role)
 
       let destination = '/dashboard'
       if (role === 'super_admin') destination = '/superadmin'
       else if (role === 'admin') destination = '/admin'
 
-      addDebug('9. Redirecting to ' + destination + ' in 1.5s...')
-
-      await new Promise(r => setTimeout(r, 1500))
-
-      // Double-check cookie still exists
-      const cookies2 = document.cookie
-      if (!cookies2.includes('sb-')) {
-        addDebug('FAIL: Cookie disappeared after delay!')
-        setIsLoading(false)
-        return
-      }
-
-      addDebug('10. Cookie still present, navigating...')
       window.location.replace(destination)
-
-    } catch (err) {
-      addDebug('EXCEPTION: ' + String(err))
+    } catch {
       setError('Login failed. Please try again.')
       setIsLoading(false)
     }
   }
 
   return (
-    <main className="flex items-center justify-center min-h-screen relative p-4 overflow-hidden">
-      <div className="absolute inset-0 z-0 bg-[var(--bg-secondary)]"></div>
-
-      <Card className="w-full max-w-md z-10 animate-fade-in shadow-lg">
+    <main className="flex min-h-[100dvh] items-center justify-center bg-[var(--bg-secondary)] px-4 py-8 sm:px-6">
+      <Card className="w-full max-w-md animate-fade-in shadow-lg !p-5 sm:!p-8">
         <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[var(--accent-light)] flex items-center justify-center mb-4 text-[var(--accent-primary)]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-light)] text-[var(--accent-primary)]">
             <LogIn size={24} />
           </div>
-          <CardTitle className="text-2xl text-[var(--text-primary)]">{t('login.title')}</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl text-[var(--text-primary)]">
+            {t('login.title')}
+          </CardTitle>
           <CardDescription>{t('login.description')}</CardDescription>
         </CardHeader>
+
         <CardContent>
-          <form onSubmit={handleLogin} className="flex flex-col gap-4">
+          <form onSubmit={handleLogin} className="flex flex-col gap-4 sm:gap-5">
             <Input
               label={t('login.emailLabel')}
               type="email"
@@ -122,38 +75,58 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.com"
               required
-            />
-            <Input
-              label={t('login.passwordLabel')}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="*******"
-              required
+              autoComplete="email"
+              disabled={isLoading}
+              className="min-h-[44px] w-full text-base"
             />
 
+            <div className="flex flex-col gap-2">
+              <Input
+                label={t('login.passwordLabel')}
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="*******"
+                required
+                autoComplete="current-password"
+                disabled={isLoading}
+                className="min-h-[44px] w-full text-base"
+              />
+              <div className="flex justify-end">
+                <Link
+                  href="/forgot-password"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--accent-primary)] hover:underline"
+                >
+                  Glöm lösenord?
+                </Link>
+              </div>
+            </div>
+
             {error && (
-              <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
+              <div
+                role="alert"
+                className="rounded-md border border-[var(--danger)]/20 bg-red-50 p-3 text-sm text-[var(--danger)]"
+              >
                 {error}
               </div>
             )}
 
-            {debug.length > 0 && (
-              <div className="p-3 text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded-md font-mono space-y-1">
-                {debug.map((line, i) => (
-                  <div key={i}>{line}</div>
-                ))}
-              </div>
-            )}
-
-            <Button type="submit" className="w-full mt-2" isLoading={isLoading}>
+            <Button
+              type="submit"
+              className="mt-1 min-h-[44px] w-full text-base"
+              isLoading={isLoading}
+              disabled={isLoading}
+            >
               {t('login.signIn')}
             </Button>
           </form>
 
           <div className="mt-6 text-center text-sm text-[var(--text-secondary)]">
             {t('login.noAccount')}{' '}
-            <Link href="/signup" className="text-[var(--accent-primary)] hover:underline font-medium">
+            <Link
+              href="/signup"
+              className="inline-flex min-h-[44px] items-center font-medium text-[var(--accent-primary)] hover:underline"
+            >
               {t('login.signUpHere')}
             </Link>
           </div>

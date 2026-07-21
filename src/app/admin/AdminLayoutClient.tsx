@@ -12,7 +12,7 @@ import { useTranslation } from '@/lib/i18n/client'
 interface Business {
   id: string
   name: string
-  subscription_status: string
+  billing_type: string
 }
 
 interface Profile {
@@ -61,7 +61,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
         if (prof.business_id) {
           const { data: biz } = await supabase
             .from('businesses')
-            .select('id, name, subscription_status')
+            .select('id, name, billing_type')
             .eq('id', prof.business_id)
             .single()
 
@@ -69,7 +69,6 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
         }
 
       } catch (err) {
-        console.error('AdminLayout error:', err)
         window.location.replace('/login')
       } finally {
         setLoading(false)
@@ -92,7 +91,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     )
   }
 
-  const isActive = business?.subscription_status === 'active'
+  const isInvoiceBilling = business?.billing_type === 'invoice'
 
   return (
     <div className="min-h-screen bg-[var(--bg-secondary)] flex flex-col md:flex-row text-[var(--text-primary)]">
@@ -144,29 +143,14 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
         <header className="h-16 border-b border-[var(--border-color)] bg-white flex items-center justify-between px-6 shrink-0 z-10">
           <div className="flex items-center gap-4">
             <h2 className="text-lg font-semibold text-[var(--text-primary)]">{business?.name || 'Admin'}</h2>
-            {business && (
-              isActive ? (
-                <Badge variant="success">{t('admin.header.activeSubscription')}</Badge>
-              ) : (
-                <Badge variant="danger">{t('admin.header.inactiveSubscription')}</Badge>
-              )
+            {business && isInvoiceBilling && (
+              <Badge variant="success">Invoice Billing</Badge>
             )}
           </div>
           <div className="text-sm font-medium text-[var(--text-secondary)]">
             {profile?.full_name}
           </div>
         </header>
-
-        {business && !isActive && (
-          <div className="bg-[var(--danger)]/10 border-b border-[var(--danger)]/20 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 px-6 shrink-0">
-            <p className="text-[var(--danger)] font-medium text-sm">
-              {t('admin.header.bannerMessage')}
-            </p>
-            <Link href="/admin/settings">
-              <Button size="sm" variant="danger">{t('admin.header.completePayment')}</Button>
-            </Link>
-          </div>
-        )}
 
         <div className="flex-1 overflow-y-auto p-6 relative">
           {children}
