@@ -2,7 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/server'
 
-export async function createBusinessAccount(userId: string, email: string, businessName: string, address: string, lat: number, lng: number) {
+export async function createBusinessAccount(userId: string, email: string, fullName: string, businessName: string, address: string, lat: number, lng: number) {
   const supabaseAdmin = await createAdminClient()
 
   try {
@@ -28,12 +28,23 @@ export async function createBusinessAccount(userId: string, email: string, busin
       .insert({
         id: userId,
         email,
-        full_name: 'Business Admin',
+        full_name: fullName,
         role: 'admin',
         business_id: business.id
       })
 
     if (profileError) throw new Error(profileError.message)
+
+    // 3. Update auth user metadata
+    const { error: metadataError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+      user_metadata: {
+        role: 'admin',
+        business_id: business.id,
+        full_name: fullName
+      }
+    })
+
+    if (metadataError) throw new Error(metadataError.message)
 
     return { success: true, redirect: '/admin' }
 
@@ -66,7 +77,7 @@ export async function createEmployeeAccount(userId: string, email: string, fullN
     const { error: empError } = await supabaseAdmin
       .from('employees')
       .insert({
-        id: userId, // Keep same ID as auth for simplicity, or omit and let UUID generate. Let's use auth userId.
+        id: userId,
         business_id: invite.business_id,
         email,
         full_name: fullName,
@@ -87,7 +98,18 @@ export async function createEmployeeAccount(userId: string, email: string, fullN
 
     if (profileError) throw new Error(profileError.message)
 
-    // 4. Mark invite code as used
+    // 4. Update auth user metadata
+    const { error: metadataError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+      user_metadata: {
+        role: 'employee',
+        business_id: invite.business_id,
+        full_name: fullName
+      }
+    })
+
+    if (metadataError) throw new Error(metadataError.message)
+
+    // 5. Mark invite code as used
     await supabaseAdmin
       .from('invite_codes')
       .update({ used: true })
@@ -99,3 +121,4 @@ export async function createEmployeeAccount(userId: string, email: string, fullN
     return { success: false, error: err.message }
   }
 }
+

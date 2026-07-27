@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
@@ -16,6 +16,36 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const supabase = createClient()
   const { t } = useTranslation()
+
+  // Redirect if already logged in
+  useEffect(() => {
+    const checkUser = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          let role = user.user_metadata?.role
+          if (!role) {
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', user.id)
+              .maybeSingle()
+            role = profile?.role
+          }
+
+          if (role) {
+            let destination = '/dashboard'
+            if (role === 'super_admin') destination = '/superadmin'
+            else if (role === 'admin') destination = '/admin'
+            window.location.replace(destination)
+          }
+        }
+      } catch (e) {
+        console.error('Error checking existing user session:', e)
+      }
+    }
+    checkUser()
+  }, [supabase])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -34,13 +64,18 @@ export default function LoginPage() {
         return
       }
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', authData.user.id)
-        .single()
+      let role = authData.user?.user_metadata?.role
 
-      const role = profile?.role || 'employee'
+      if (!role) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', authData.user.id)
+          .maybeSingle()
+        role = profile?.role
+      }
+
+      role = role || 'employee'
 
       let destination = '/dashboard'
       if (role === 'super_admin') destination = '/superadmin'

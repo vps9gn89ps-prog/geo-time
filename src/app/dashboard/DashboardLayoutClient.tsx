@@ -23,30 +23,54 @@ export default function DashboardLayoutClient({ children }: { children: React.Re
   useEffect(() => {
     const init = async () => {
       try {
-        const { data: { user }, error: userError } = await supabase.auth.getUser()
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) {
+          console.error('Session error:', sessionError)
+          setLoading(false)
+          return
+        }
+        if (!session) {
+          // No session yet; keep loading state to avoid redirect loop
+          setLoading(false)
+          return
+        }
+        const user = session.user
 
-        if (userError || !user) {
+        let role = user.user_metadata?.role
+        let businessId = user.user_metadata?.business_id
+        let fullName = user.user_metadata?.full_name || ''
+        let email = user.email || ''
+
+        if (!role || !businessId) {
+          try {
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('role, email, full_name, business_id')
+              .eq('id', user.id)
+              .maybeSingle()
+
+            if (prof) {
+              role = role || prof.role
+              businessId = businessId || prof.business_id
+              fullName = fullName || prof.full_name
+              email = email || prof.email
+            }
+          } catch (e) {
+            console.error('Error fetching profile fallback:', e)
+          }
+        }
+
+        if (!role) {
           window.location.replace('/login')
           return
         }
 
-        const { data: prof, error: profError } = await supabase
-          .from('profiles')
-          .select('role, email, full_name, business_id')
-          .eq('id', user.id)
-          .single()
-
-        if (profError || !prof) {
-          window.location.replace('/login')
-          return
-        }
-
-        if (prof.role === 'admin') {
+        if (role === 'admin') {
           window.location.replace('/admin')
           return
         }
 
-        if (prof.role === 'super_admin') {
+        if (role === 'super_admin') {
           window.location.replace('/superadmin')
           return
         }
@@ -63,16 +87,16 @@ export default function DashboardLayoutClient({ children }: { children: React.Re
         }
 
         setProfile({
-          full_name: emp.full_name || prof.full_name || '',
-          email: emp.email || prof.email || user.email || '',
+          full_name: emp.full_name || fullName || '',
+          email: emp.email || email || user.email || '',
         })
 
-        const businessId = emp.business_id || prof.business_id
-        if (businessId) {
+        const activeBusinessId = emp.business_id || businessId
+        if (activeBusinessId) {
           const { data: biz } = await supabase
             .from('businesses')
             .select('name')
-            .eq('id', businessId)
+            .eq('id', activeBusinessId)
             .maybeSingle()
 
           if (biz) setBusinessName(biz.name)

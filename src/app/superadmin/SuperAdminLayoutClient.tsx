@@ -22,28 +22,45 @@ export default function SuperAdminLayoutClient({ children }: { children: React.R
   useEffect(() => {
     const init = async () => {
       try {
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser()
+        const { data: { user }, error: userError } = await supabase.auth.getUser()
 
         if (userError || !user) {
           window.location.replace('/login')
           return
         }
 
-        const { data: prof, error: profileError } = await supabase
-          .from('profiles')
-          .select('role, full_name, email')
-          .eq('id', user.id)
-          .single()
+        let role = user.user_metadata?.role
+        let fullName = user.user_metadata?.full_name || ''
+        let email = user.email || ''
 
-        if (profileError || !prof || prof.role !== 'super_admin') {
+        if (!role || role !== 'super_admin') {
+          try {
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('role, full_name, email')
+              .eq('id', user.id)
+              .maybeSingle()
+
+            if (prof) {
+              role = role || prof.role
+              fullName = fullName || prof.full_name
+              email = email || prof.email
+            }
+          } catch (e) {
+            console.error('Error fetching profile fallback:', e)
+          }
+        }
+
+        if (role !== 'super_admin') {
           window.location.replace('/login')
           return
         }
 
-        setProfile(prof)
+        setProfile({
+          email: email,
+          full_name: fullName,
+          role: role
+        })
       } catch {
         window.location.replace('/login')
       } finally {

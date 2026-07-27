@@ -44,11 +44,16 @@ async function deleteAuthUser(email: string) {
   if (deleteError) throw deleteError
 }
 
-async function createAuthUser(email: string) {
+async function createAuthUser(email: string, role: string, businessId?: string, fullName?: string) {
   const { data, error } = await supabase.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
+    user_metadata: {
+      role,
+      business_id: businessId,
+      full_name: fullName,
+    },
   })
   if (error) throw error
   return data.user.id
@@ -102,10 +107,6 @@ async function clearTestData() {
 async function seed() {
   await clearTestData()
 
-  const superAdminId = await createAuthUser('admin@geotime.se')
-  const ownerId = await createAuthUser('foretag@geotime.se')
-  const employeeId = await createAuthUser('anstalld@geotime.se')
-
   const { data: business, error: businessError } = await supabase
     .from('businesses')
     .insert({
@@ -120,6 +121,10 @@ async function seed() {
     .single()
   if (businessError) throw businessError
   if (!business) throw new Error('Failed to create test business.')
+
+  const superAdminId = await createAuthUser('admin@geotime.se', 'super_admin', undefined, 'Super Admin')
+  const ownerId = await createAuthUser('foretag@geotime.se', 'admin', business.id, 'Företagsägare')
+  const employeeId = await createAuthUser('anstalld@geotime.se', 'employee', business.id, 'Anställd')
 
   const { error: profilesError } = await supabase.from('profiles').insert([
     {

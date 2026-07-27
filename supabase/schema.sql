@@ -70,6 +70,22 @@ create table public.profiles (
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ==========================================
 
+-- Helper functions to get user profile fields without RLS recursion
+create or replace function public.get_my_role()
+returns text as $$
+  select role from public.profiles where id = auth.uid();
+$$ language sql security definer;
+
+create or replace function public.get_my_business_id()
+returns uuid as $$
+  select business_id from public.profiles where id = auth.uid();
+$$ language sql security definer;
+
+create or replace function public.get_my_email()
+returns text as $$
+  select email from public.profiles where id = auth.uid();
+$$ language sql security definer;
+
 -- Enable RLS on all tables
 alter table public.businesses enable row level security;
 alter table public.employees enable row level security;
@@ -81,8 +97,8 @@ alter table public.profiles enable row level security;
 -- Users can view their own profile. Admins can view profiles of their business.
 create policy "Users can view own profile" on profiles for select using (auth.uid() = id);
 create policy "Admins can view business profiles" on profiles for select using (
-  (select role from profiles where id = auth.uid()) = 'admin' 
-  and business_id = (select business_id from profiles where id = auth.uid())
+  public.get_my_role() = 'admin' 
+  and business_id = public.get_my_business_id()
 );
 create policy "Users can insert their own profile" on profiles for insert with check (auth.uid() = id);
 create policy "Users can update own profile" on profiles for update using (auth.uid() = id);
@@ -90,37 +106,37 @@ create policy "Users can update own profile" on profiles for update using (auth.
 -- BUSINESSES
 -- Admins can view and update their own business.
 create policy "Admins can view own business" on businesses for select using (
-  id = (select business_id from profiles where id = auth.uid())
+  id = public.get_my_business_id()
 );
 create policy "Admins can update own business" on businesses for update using (
-  id = (select business_id from profiles where id = auth.uid())
-  and (select role from profiles where id = auth.uid()) = 'admin'
+  id = public.get_my_business_id()
+  and public.get_my_role() = 'admin'
 );
 -- Employees can view their assigned business (needed for radius/location).
 create policy "Employees can view assigned business" on businesses for select using (
-  id = (select business_id from profiles where id = auth.uid())
+  id = public.get_my_business_id()
 );
 
 -- EMPLOYEES
 -- Employees can view their own record.
 create policy "Employees view own record" on employees for select using (
-  email = (select email from profiles where id = auth.uid())
+  email = public.get_my_email()
 );
 -- Employees can update their own hourly wage.
 create policy "Employees update own record" on employees for update using (
-  email = (select email from profiles where id = auth.uid())
+  email = public.get_my_email()
 );
 -- Admins can view and manage employees for their business.
 create policy "Admins manage business employees" on employees for all using (
-  business_id = (select business_id from profiles where id = auth.uid())
-  and (select role from profiles where id = auth.uid()) = 'admin'
+  business_id = public.get_my_business_id()
+  and public.get_my_role() = 'admin'
 );
 
 -- INVITE CODES
 -- Admins can manage invite codes for their business.
 create policy "Admins manage invite codes" on invite_codes for all using (
-  business_id = (select business_id from profiles where id = auth.uid())
-  and (select role from profiles where id = auth.uid()) = 'admin'
+  business_id = public.get_my_business_id()
+  and public.get_my_role() = 'admin'
 );
 -- Anyone can select an invite code to validate it during signup (requires anon/authenticated access).
 create policy "Anyone can read invite codes" on invite_codes for select using (true);
@@ -129,12 +145,12 @@ create policy "Service role can update invite codes" on invite_codes for update 
 -- TIME SESSIONS
 -- Employees can view and insert their own sessions.
 create policy "Employees manage own sessions" on time_sessions for all using (
-  employee_id = (select id from employees where email = (select email from profiles where id = auth.uid()))
+  employee_id = auth.uid()
 );
 -- Admins can view all sessions for their business.
 create policy "Admins view business sessions" on time_sessions for select using (
-  business_id = (select business_id from profiles where id = auth.uid())
-  and (select role from profiles where id = auth.uid()) = 'admin'
+  business_id = public.get_my_business_id()
+  and public.get_my_role() = 'admin'
 );
 
 -- ==========================================

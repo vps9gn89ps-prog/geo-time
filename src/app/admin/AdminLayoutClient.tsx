@@ -40,29 +40,54 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
           return
         }
 
-        const { data: prof, error: profError } = await supabase
-          .from('profiles')
-          .select('business_id, email, full_name, language, role')
-          .eq('id', user.id)
-          .single()
+        let role = user.user_metadata?.role
+        let businessId = user.user_metadata?.business_id
+        let fullName = user.user_metadata?.full_name || ''
+        let email = user.email || ''
+        let language = user.user_metadata?.language || 'sv'
 
-        if (profError || !prof) {
+        if (!role || !businessId) {
+          try {
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('business_id, email, full_name, language, role')
+              .eq('id', user.id)
+              .maybeSingle()
+
+            if (prof) {
+              role = role || prof.role
+              businessId = businessId || prof.business_id
+              fullName = fullName || prof.full_name
+              email = email || prof.email
+              language = language || prof.language
+            }
+          } catch (e) {
+            console.error('Error fetching profile fallback:', e)
+          }
+        }
+
+        if (!role) {
           window.location.replace('/login')
           return
         }
 
-        if (prof.role !== 'admin' && prof.role !== 'super_admin') {
+        if (role !== 'admin' && role !== 'super_admin') {
           window.location.replace('/dashboard')
           return
         }
 
-        setProfile(prof)
+        setProfile({
+          business_id: businessId || '',
+          email: email,
+          full_name: fullName,
+          language: language
+        })
 
-        if (prof.business_id) {
+        if (businessId) {
           const { data: biz } = await supabase
             .from('businesses')
             .select('id, name, billing_type')
-            .eq('id', prof.business_id)
+            .eq('id', businessId)
             .single()
 
           if (biz) setBusiness(biz)

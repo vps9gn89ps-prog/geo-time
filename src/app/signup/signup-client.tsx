@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Building2, MapPin, CheckCircle2, ArrowRight, Users, KeyRound, User } from 'lucide-react'
+import { createBusinessAccount, createEmployeeAccount } from '@/app/actions/auth'
 
 type Mode = 'business' | 'employee'
 
@@ -160,95 +161,57 @@ export default function SignupClient() {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              role: 'admin',
+              full_name: fullName.trim()
+            }
+          }
         })
 
         if (signUpError) throw signUpError
         if (!signUpData.user) throw new Error('Kunde inte skapa användarkontot.')
 
-        const { data: business, error: businessError } = await supabase
-          .from('businesses')
-          .insert({
-            name: businessName.trim(),
-            address: address.trim(),
-            latitude: Number(latitude),
-            longitude: Number(longitude),
-            work_radius_meters: 300,
-          })
-          .select('id')
-          .single()
-
-        if (businessError) throw businessError
-        const { error: profileError } = await supabase.from('profiles').upsert(
-          {
-            id: signUpData.user.id,
-            email,
-            full_name: fullName.trim(),
-            role: 'admin',
-            business_id: business.id,
-          },
-          { onConflict: 'id' }
+        const result = await createBusinessAccount(
+          signUpData.user.id,
+          email,
+          fullName.trim(),
+          businessName.trim(),
+          address.trim(),
+          Number(latitude),
+          Number(longitude)
         )
 
-        if (profileError) throw profileError
+        if (!result.success) {
+          throw new Error(result.error)
+        }
       } else {
         const code = inviteCode.trim().toUpperCase()
-
-        const { data: invite, error: inviteError } = await supabase
-          .from('invite_codes')
-          .select('id, code, used, expires_at, business_id')
-          .eq('code', code)
-          .maybeSingle<InviteCodeRow>()
-
-        if (inviteError || !invite) {
-          setError('Ogiltig inbjudningskod.')
-          return
-        }
-
-        if (invite.used) {
-          setError('Koden är redan använd.')
-          return
-        }
-
-        if (new Date(invite.expires_at) < new Date()) {
-          setError('Koden har gått ut.')
-          return
-        }
 
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              role: 'employee',
+              full_name: fullName.trim()
+            }
+          }
         })
 
         if (signUpError) throw signUpError
         if (!signUpData.user) throw new Error('Kunde inte skapa användarkontot.')
 
-        const { error: employeeError } = await supabase.from('employees').insert({
-          business_id: invite.business_id,
+        const result = await createEmployeeAccount(
+          signUpData.user.id,
           email,
-          full_name: fullName.trim(),
-          is_active: true,
-        })
-
-        if (employeeError) throw employeeError
-
-        const { error: profileError } = await supabase.from('profiles').upsert(
-          {
-            id: signUpData.user.id,
-            email,
-            full_name: fullName.trim(),
-            role: 'employee',
-            business_id: invite.business_id,
-          },
-          { onConflict: 'id' }
+          fullName.trim(),
+          code
         )
 
-        if (profileError) throw profileError
-
-        const { error: markUsedError } = await supabase
-          .from('invite_codes')
-          .update({ used: true })
-          .eq('id', invite.id)
-        if (markUsedError) throw markUsedError
+        if (!result.success) {
+          throw new Error(result.error)
+        }
       }
 
       setSuccessMessage('Konto skapat. Du skickas vidare till inloggning...')
